@@ -1,12 +1,10 @@
 
+import io
 import pandas as pd
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 
 from services.dataset_storage import store_dataset
-
-# Import your existing overview function here.
-# IMPORTANT: Change this import to match your actual overview module.
 from services.DataOverview import Data_Overview_Output
 
 
@@ -20,35 +18,45 @@ router = APIRouter(
 async def upload_dataset(dataset: UploadFile = File(...)):
 
     try:
-
-        # 1. Validate uploaded file
-        if not dataset.filename.lower().endswith(".csv"):
+        # 1. Validate filename
+        if not dataset.filename or not dataset.filename.lower().endswith(".csv"):
             raise HTTPException(
                 status_code=400,
                 detail="Only CSV files are supported."
             )
 
-        # 2. Read CSV file
-        df = pd.read_csv(dataset.file)
+        # 2. Read uploaded file
+        content = await dataset.read()
 
-        if df.empty:
+        if not content:
             raise HTTPException(
                 status_code=400,
                 detail="Uploaded CSV file is empty."
             )
 
-        # 3. Store original DataFrame
+        # 3. Read CSV using Pandas
+        df = pd.read_csv(io.BytesIO(content))
+
+        if df.empty:
+            raise HTTPException(
+                status_code=400,
+                detail="Uploaded CSV file contains no data."
+            )
+
+        # 4. Store original DataFrame
         dataset_id = store_dataset(df)
 
-        # 4. Generate existing dataset overview
+        # 5. Generate dataset overview
         overview = Data_Overview_Output(df)
 
-        # 5. Return upload response
+        # 6. Return upload response
         return {
             "success": True,
-            "message": "CSV uploaded successfully",
+            "message": "CSV uploaded successfully.",
             "filename": dataset.filename,
+            "file_size": len(content),
             "rows": len(df),
+            "columns": len(df.columns),
             "dataset_id": dataset_id,
             "overview": overview
         }
@@ -57,7 +65,6 @@ async def upload_dataset(dataset: UploadFile = File(...)):
         raise
 
     except Exception as error:
-
         print("UPLOAD ERROR:", repr(error))
 
         raise HTTPException(

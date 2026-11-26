@@ -2,19 +2,56 @@ import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 import LandingPage from './Pages/LandingPage'
 import ProtecetedRoute from './component/ProtecetedRoute'
-import Dashboard from './Pages/Dashboard'
+// import Dashboard from './Pages/Dashboard'
 import LoginPage from './Pages/LoginPage'
+import UploadingPage from './Pages/UploadingPage'
+import DashboardLayout from './Layout/DashboardLayout'
+import CleaningPage from './Pages/Dashboard/CleaningPage'
+import Overview from './Pages/Dashboard/Overview'
+import DataPreview from './Pages/Dashboard/DataPreview'
+import Upload from './Pages/Dashboard/Upload'
+import { DatasetProvider } from './context/DatasetContext'
+
 
 const App = () => {
   return (
+    <DatasetProvider>
     <Routes>
       <Route path='/' element={<LandingPage/>}/>
       <Route path='/Login' element={<LoginPage/>}/>
 
-      <Route element={<ProtecetedRoute/>}>
-          <Route path='/Dashboard' element={<Dashboard/>}/>
+     
+      <Route element={<ProtecetedRoute />}>
+
+        {/* Dashboard Parent Route */}
+        <Route
+          path="/dashboard"
+          element={<DashboardLayout />}
+        >
+
+          {/* Default Dashboard Page */}
+          <Route index
+            element={<Upload />}
+          />
+
+
+          {/* Nested Dashboard Pages */}
+          <Route path="overview" element={<Overview />} />
+
+          <Route
+            path="preview"
+            element={<DataPreview />}
+          />
+
+          <Route
+            path="cleaning"
+            element={<CleaningPage />}
+          />
+
+        </Route>
       </Route>
     </Routes>
+    </DatasetProvider>
   )
 }
 
