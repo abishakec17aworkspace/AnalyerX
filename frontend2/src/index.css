@@ -10,3 +10,78 @@ body {
   margin: 0;
   font-family: Inter, sans-serif;
 }
+
+
+/* =====================================
+   GLOBAL DARK SCROLLBAR - ANALYXER X
+===================================== */
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #777777 #101114;
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+/* Scrollbar Track */
+::-webkit-scrollbar-track {
+  background: #101114;
+  border-radius: 10px;
+}
+
+/* Scrollbar Thumb */
+::-webkit-scrollbar-thumb {
+  background: #55565c;
+  border-radius: 10px;
+  border: 1px solid #101114;
+  transition: background 0.2s ease;
+}
+
+/* Hover */
+::-webkit-scrollbar-thumb:hover {
+  background: #d4d4d8;
+}
+
+/* Active */
+::-webkit-scrollbar-thumb:active {
+  background: #ffffff;
+}
+
+/* =====================================
+   CUSTOM COMPONENT SCROLLBAR
+===================================== */
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #877b8f #151619;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #151619;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #66676d;
+  border-radius: 10px;
+  border: 1px solid #151619;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #eeeeee;
+}
+
+/* Horizontal scrollbar */
+.custom-scrollbar::-webkit-scrollbar:horizontal {
+  height: 4px;
+}

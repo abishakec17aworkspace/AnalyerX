@@ -10,7 +10,6 @@ const CleaningPage = () => {
         Clean and manage your dataset here.
       </p>
 
-      <DataModule/>
     </div>
   )
 }

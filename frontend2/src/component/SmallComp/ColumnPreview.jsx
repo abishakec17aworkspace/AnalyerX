@@ -1,22 +1,22 @@
+
 import React from "react";
 import { Brush, ArrowUpRight } from "lucide-react";
 import { useDataset } from "../../context/DatasetContext";
 
 const ColumnPreview = ({ onNavigateCleaning }) => {
-  // Get dataset response from Context
+
   const { datasetResponse } = useDataset();
 
-  // Get overview data
   const overview = datasetResponse?.overview;
-
-  // Get column information
   const columns = overview?.column_information || [];
 
-  // Check whether dataset is available
   const hasData = Array.isArray(columns) && columns.length > 0;
 
+  const gridLayout =
+    "grid grid-cols-[minmax(0,1.75fr)_minmax(0,1.25fr)_minmax(70px,1fr)_minmax(75px,1fr)]";
+
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#111318] p-5">
+    <section className="w-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#111318] p-5">
 
       {/* Header */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -33,7 +33,7 @@ const ColumnPreview = ({ onNavigateCleaning }) => {
 
         <button
           onClick={onNavigateCleaning}
-          className="flex items-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-xs font-medium text-violet-400 transition hover:bg-violet-500/20"
+          className="flex shrink-0 items-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-xs font-medium text-violet-400 transition hover:bg-violet-500/20"
         >
           <Brush size={14} />
           Clean Column
@@ -42,44 +42,41 @@ const ColumnPreview = ({ onNavigateCleaning }) => {
 
       </div>
 
-      {/* Column Table */}
+      {/* Dataset Columns */}
       {hasData ? (
 
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto">
 
-          <table className="w-full min-w-[650px] text-left text-xs">
+          <div className="min-w-[450px]">
 
-            <thead>
-              <tr className="border-b border-white/10 text-gray-400">
+            {/* Static Header */}
+            <div
+              className={`${gridLayout} sticky top-0 z-10 border-b border-white/10 bg-[#191b22] pr-[5px]`}
+            >
 
-                <th className="px-3 py-3 font-medium">
-                  Column Name
-                </th>
+              <div className="px-3 py-3 text-xs font-medium text-gray-400">
+                Column Name
+              </div>
 
-                <th className="px-3 py-3 font-medium">
-                  Data Type
-                </th>
+              <div className="px-3 py-3 text-xs font-medium text-gray-400">
+                Data Type
+              </div>
 
-                <th className="px-3 py-3 font-medium">
-                  Missing
-                </th>
+              <div className="px-3 py-3 text-xs font-medium text-gray-400">
+                Missing
+              </div>
 
-                <th className="px-3 py-3 font-medium">
-                  Normalized Name
-                </th>
+              <div className="px-3 py-3 text-xs font-medium text-gray-400">
+                Status
+              </div>
 
-                <th className="px-3 py-3 font-medium">
-                  Status
-                </th>
+            </div>
 
-              </tr>
-            </thead>
-
-            <tbody>
+            {/* Scrollable Body */}
+            <div className="max-h-[416px] overflow-y-auto custom-scrollbar">
 
               {columns.map((column, index) => {
 
-                // Safely retrieve column values
                 const columnName =
                   column?.column_name ??
                   column?.Column_Name ??
@@ -98,28 +95,32 @@ const ColumnPreview = ({ onNavigateCleaning }) => {
                   column?.missing ??
                   0;
 
-                const normalizedName =
-                  column?.normalized_column_name ??
-                  column?.normalized_name ??
-                  columnName;
-
                 const missingCount = Number(missingValue) || 0;
 
                 return (
-                  <tr
+                  <div
                     key={`${columnName}-${index}`}
-                    className="border-b border-white/5 transition hover:bg-white/[0.02]"
+                    className={`${gridLayout} min-h-[52px] items-center border-b border-white/5 transition hover:bg-white/[0.02]`}
                   >
 
-                    <td className="px-3 py-3 font-medium text-gray-200">
+                    {/* Column Name */}
+                    <div
+                      title={columnName}
+                      className="truncate px-3 py-3 text-xs font-medium text-gray-200"
+                    >
                       {columnName}
-                    </td>
+                    </div>
 
-                    <td className="px-3 py-3 text-gray-400">
+                    {/* Data Type */}
+                    <div
+                      title={dataType}
+                      className="truncate px-3 py-3 text-xs text-gray-400"
+                    >
                       {dataType}
-                    </td>
+                    </div>
 
-                    <td className="px-3 py-3">
+                    {/* Missing Values */}
+                    <div className="px-3 py-3">
 
                       <span
                         className={
@@ -131,38 +132,36 @@ const ColumnPreview = ({ onNavigateCleaning }) => {
                         {missingCount}
                       </span>
 
-                    </td>
+                    </div>
 
-                    <td className="px-3 py-3 text-gray-400">
-                      {normalizedName}
-                    </td>
-
-                    <td className="px-3 py-3">
+                    {/* Status */}
+                    <div className="px-3 py-3">
 
                       {missingCount > 0 ? (
-                        <span className="text-amber-400">
+                        <span className="text-xs text-amber-400">
                           Review
                         </span>
                       ) : (
-                        <span className="text-emerald-400">
+                        <span className="text-xs text-emerald-400">
                           Clean
                         </span>
                       )}
 
-                    </td>
+                    </div>
 
-                  </tr>
+                  </div>
                 );
               })}
 
-            </tbody>
+            </div>
 
-          </table>
+          </div>
 
         </div>
 
       ) : (
 
+        /* Empty State */
         <div className="py-10 text-center">
 
           <p className="text-sm text-gray-400">

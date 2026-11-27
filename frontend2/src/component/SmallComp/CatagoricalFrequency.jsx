@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState } from "react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -24,13 +24,11 @@ const CategoricalFrequency = () => {
 
   const [selectedColumn, setSelectedColumn] = useState("");
 
-  // Normalize column names for matching
   const normalizeName = (name) =>
     String(name).trim().toLowerCase().replace(/[^a-z0-9]/g, "");
 
   // Identify categorical columns
   const categoricalColumns = useMemo(() => {
-
     return Object.entries(dataTypes)
       .filter(([column, type]) => {
         const datatype = String(type).toLowerCase();
@@ -43,39 +41,31 @@ const CategoricalFrequency = () => {
         );
       })
       .map(([column]) => column);
-
   }, [dataTypes]);
 
-  // Select first categorical column by default
   const activeColumn =
     categoricalColumns.includes(selectedColumn)
       ? selectedColumn
       : categoricalColumns[0] || "";
 
-  // Calculate frequency distribution
+  // Calculate frequency
   const data = useMemo(() => {
 
-    if (!completeData.length || !activeColumn) {
-      return [];
-    }
+    if (!completeData.length || !activeColumn) return [];
 
-    // Find the actual matching key in complete_data
     const availableKeys = Object.keys(completeData[0] || {});
 
-    const actualColumn = availableKeys.find(
-      (key) => key === activeColumn
-    ) || availableKeys.find(
-      (key) => normalizeName(key) === normalizeName(activeColumn)
-    );
+    const actualColumn =
+      availableKeys.find((key) => key === activeColumn) ||
+      availableKeys.find(
+        (key) => normalizeName(key) === normalizeName(activeColumn)
+      );
 
-    if (!actualColumn) {
-      return [];
-    }
+    if (!actualColumn) return [];
 
     const frequency = {};
 
     completeData.forEach((row) => {
-
       const value = row[actualColumn];
 
       if (
@@ -85,55 +75,49 @@ const CategoricalFrequency = () => {
       ) {
         const category = String(value).trim();
 
-        frequency[category] =
-          (frequency[category] || 0) + 1;
+        frequency[category] = (frequency[category] || 0) + 1;
       }
-
     });
 
     return Object.entries(frequency)
-      .map(([name, count]) => ({
-        name,
-        count,
-      }))
+      .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 10);
 
   }, [completeData, activeColumn]);
 
-  // Total valid categorical records
   const totalValues = data.reduce(
     (total, item) => total + item.count,
     0
   );
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#111318] p-5">
+    <section className="w-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#111318] p-4 sm:p-5">
 
       {/* Header */}
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between gap-2">
 
         <h2 className="text-sm font-semibold text-white">
           Categorical Frequency
         </h2>
 
-        <ChartBar size={18} className="text-sky-400" />
+        <ChartBar size={18} className="shrink-0 text-sky-400" />
 
       </div>
 
-      <p className="mb-5 text-xs text-gray-500">
+      <p className="mb-4 text-xs text-gray-500">
         Frequency distribution of categorical values
       </p>
 
       {!datasetResponse ? (
 
-        <p className="py-16 text-center text-sm text-gray-500">
+        <p className="py-12 text-center text-sm text-gray-500">
           Please upload a dataset.
         </p>
 
       ) : categoricalColumns.length === 0 ? (
 
-        <p className="py-16 text-center text-sm text-gray-500">
+        <p className="py-12 text-center text-sm text-gray-500">
           No categorical columns found.
         </p>
 
@@ -142,7 +126,7 @@ const CategoricalFrequency = () => {
         <>
 
           {/* Column Selection */}
-          <div className="mb-5">
+          <div className="mb-4">
 
             <label className="mb-2 block text-xs text-gray-400">
               Select Categorical Column
@@ -151,7 +135,7 @@ const CategoricalFrequency = () => {
             <select
               value={activeColumn}
               onChange={(e) => setSelectedColumn(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#17191f] px-3 py-2 text-sm text-white outline-none focus:border-sky-400"
+              className="w-full min-w-0 rounded-lg border border-white/10 bg-[#17191f] px-3 py-2 text-sm text-white outline-none focus:border-sky-400"
             >
 
               {categoricalColumns.map((column) => (
@@ -164,10 +148,9 @@ const CategoricalFrequency = () => {
 
           </div>
 
-          {/* Chart */}
           {data.length === 0 ? (
 
-            <p className="py-16 text-center text-sm text-gray-500">
+            <p className="py-12 text-center text-sm text-gray-500">
               No categorical values available for {activeColumn}.
             </p>
 
@@ -175,7 +158,8 @@ const CategoricalFrequency = () => {
 
             <>
 
-              <div className="mb-3 flex items-center justify-between">
+              {/* Chart Information */}
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
 
                 <span className="text-xs text-gray-400">
                   Top 10 Categories
@@ -187,13 +171,19 @@ const CategoricalFrequency = () => {
 
               </div>
 
-              <div className="h-64">
+              {/* Responsive Chart */}
+              <div className="h-48 w-full min-w-0">
 
                 <ResponsiveContainer width="100%" height="100%">
 
                   <BarChart
                     data={data}
-                    margin={{ top: 5, right: 10, bottom: 20, left: 0 }}
+                    margin={{
+                      top: 5,
+                      right: 5,
+                      bottom: 5,
+                      left: -15,
+                    }}
                   >
 
                     <CartesianGrid
@@ -204,15 +194,21 @@ const CategoricalFrequency = () => {
                     <XAxis
                       dataKey="name"
                       stroke="#888"
-                      fontSize={10}
-                      angle={-20}
-                      textAnchor="end"
+                      fontSize={9}
+                      tickLine={false}
+                      axisLine={false}
                       interval={0}
+                      angle={-25}
+                      textAnchor="end"
+                      height={45}
                     />
 
                     <YAxis
                       stroke="#888"
-                      fontSize={10}
+                      fontSize={9}
+                      width={35}
+                      tickLine={false}
+                      axisLine={false}
                     />
 
                     <Tooltip
@@ -221,6 +217,7 @@ const CategoricalFrequency = () => {
                         border: "1px solid #333",
                         borderRadius: "10px",
                         color: "#fff",
+                        fontSize: "12px",
                       }}
                     />
 
@@ -229,6 +226,7 @@ const CategoricalFrequency = () => {
                       name="Frequency"
                       fill="#38bdf8"
                       radius={[5, 5, 0, 0]}
+                      maxBarSize={35}
                     />
 
                   </BarChart>

@@ -20,7 +20,7 @@ const DashboardLayout = () => {
         <Navbar />
 
         {/* Dynamic Page Content */}
-        <main className="flex-1 p-8">
+        <main className="flex-1 p-4">
 
           <Outlet />
 

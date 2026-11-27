@@ -76,7 +76,7 @@ const DataTypeChart = () => {
 
       ) : (
 
-        <div className="h-60">
+        <div className="h-80">
 
           <ResponsiveContainer width="100%" height="100%">
 

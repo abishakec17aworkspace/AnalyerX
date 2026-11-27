@@ -11,6 +11,8 @@ import Overview from './Pages/Dashboard/Overview'
 import DataPreview from './Pages/Dashboard/DataPreview'
 import Upload from './Pages/Dashboard/Upload'
 import { DatasetProvider } from './context/DatasetContext'
+// import Charts from './Pages/Dashboard/Charts'
+import Charts2 from './component/Charts2'
 
 
 const App = () => {
@@ -46,6 +48,11 @@ const App = () => {
           <Route
             path="cleaning"
             element={<CleaningPage />}
+          />
+
+          <Route
+            path="visualizations"
+            element={<Charts2 />}
           />
 
         </Route>
