@@ -4,7 +4,7 @@ import LandingPage from './Pages/LandingPage'
 import ProtecetedRoute from './component/ProtecetedRoute'
 // import Dashboard from './Pages/Dashboard'
 import LoginPage from './Pages/LoginPage'
-import UploadingPage from './Pages/UploadingPage'
+// import UploadingPage from './Pages/UploadingPage'
 import DashboardLayout from './Layout/DashboardLayout'
 import CleaningPage from './Pages/Dashboard/CleaningPage'
 import Overview from './Pages/Dashboard/Overview'
@@ -12,7 +12,7 @@ import DataPreview from './Pages/Dashboard/DataPreview'
 import Upload from './Pages/Dashboard/Upload'
 import { DatasetProvider } from './context/DatasetContext'
 // import Charts from './Pages/Dashboard/Charts'
-import Charts2 from './component/Charts2'
+import Charts2 from './Pages/Dashboard/Charts2'
 
 
 const App = () => {

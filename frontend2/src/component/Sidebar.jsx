@@ -33,6 +33,11 @@ const Sidebar = () => {
       icon: Table
     },
     {
+      name: 'Visualizations',
+      path: '/dashboard/visualizations',
+      icon: ChartNoAxesCombined
+    },
+    {
       name: 'Cleaning Studio',
       path: '/dashboard/cleaning',
       icon: Brush
@@ -41,11 +46,6 @@ const Sidebar = () => {
       name: 'Processing',
       path: '/dashboard/processing',
       icon: Workflow
-    },
-    {
-      name: 'Visualizations',
-      path: '/dashboard/visualizations',
-      icon: ChartNoAxesCombined
     },
     {
       name: 'AI Insights',

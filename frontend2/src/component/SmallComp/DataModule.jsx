@@ -87,12 +87,11 @@ const DataModule = () => {
 
     return (
         <div
-            className="min-h-screen w-full bg-black p-6 text-white bg-cover bg-center"
+            className="min-h-screen w-full bg-black p-6 text-white bg-cover bg-center z-10 "
             style={{ backgroundImage: `url(${mariola})` }}
         >
-
             {/* Header */}
-            <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-center ">
 
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight text-black">

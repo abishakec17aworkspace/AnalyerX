@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Table2 } from "lucide-react";
-import Overview2 from "../../Pages/Dashboard/Overview2"
+import Overview2 from "../../Pages/SecondChoice/Overview2"
 import { useDataset } from "../../context/DatasetContext";
 
 const StatisticalInformation = () => {
