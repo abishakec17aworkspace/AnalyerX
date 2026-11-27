@@ -11,14 +11,34 @@ import {
 } from "recharts";
 import { Database } from "lucide-react";
 
-const DatasetProfile = ({ overview }) => {
+import { useDataset } from "../../context/DatasetContext";
 
+const DatasetProfile = () => {
+
+  // Retrieve uploaded dataset from Context
+  const { datasetResponse } = useDataset();
+
+  
+
+  // Extract overview information
+  const overview = datasetResponse?.overview;
+
+  // Extract dataset size
   const size = overview?.dataset_size || {};
 
   const data = [
-    { name: "Rows", value: size.rows ?? size[0] ?? 0 },
-    { name: "Columns", value: size.columns ?? size[1] ?? 0 },
-    { name: "Cells", value: size.cells ?? 0 },
+    {
+      name: "Rows",
+      value: size.total_rows ?? size[0] ?? 0,
+    },
+    {
+      name: "Columns",
+      value: size.total_columns ?? size[1] ?? 0,
+    },
+    {
+      name: "Cells",
+      value: size.total_cells ?? 0,
+    },
   ];
 
   return (
@@ -28,41 +48,76 @@ const DatasetProfile = ({ overview }) => {
         <h2 className="text-sm font-semibold text-white">
           Dataset Profile
         </h2>
+
         <Database size={18} className="text-violet-400" />
       </div>
 
-      <div className="h-56">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data}>
-            <defs>
-              <linearGradient id="profileFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#a78bfa" stopOpacity={0.4} />
-                <stop offset="100%" stopColor="#a78bfa" stopOpacity={0} />
-              </linearGradient>
-            </defs>
+      {!datasetResponse ? (
+        <div className="flex h-56 items-center justify-center text-sm text-gray-500">
+          No dataset available. Please upload a CSV file.
+        </div>
+      ) : (
+        <div className="h-56">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={data}>
 
-            <CartesianGrid stroke="#252832" strokeDasharray="3 3" />
-            <XAxis dataKey="name" stroke="#888" fontSize={11} />
-            <YAxis stroke="#888" fontSize={11} />
+              <defs>
+                <linearGradient
+                  id="profileFill"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop
+                    offset="0%"
+                    stopColor="#a78bfa"
+                    stopOpacity={0.4}
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor="#a78bfa"
+                    stopOpacity={0}
+                  />
+                </linearGradient>
+              </defs>
 
-            <Tooltip
-              contentStyle={{
-                background: "#17191f",
-                border: "1px solid #333",
-                borderRadius: "10px",
-              }}
-            />
+              <CartesianGrid
+                stroke="#252832"
+                strokeDasharray="3 3"
+              />
 
-            <Area
-              type="monotone"
-              dataKey="value"
-              stroke="#a78bfa"
-              fill="url(#profileFill)"
-              strokeWidth={2}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+              <XAxis
+                dataKey="name"
+                stroke="#888"
+                fontSize={11}
+              />
+
+              <YAxis
+                stroke="#888"
+                fontSize={11}
+              />
+
+              <Tooltip
+                contentStyle={{
+                  background: "#17191f",
+                  border: "1px solid #333",
+                  borderRadius: "10px",
+                }}
+              />
+
+              <Area
+                type="monotone"
+                dataKey="value"
+                stroke="#a78bfa"
+                fill="url(#profileFill)"
+                strokeWidth={2}
+              />
+
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      )}
 
     </section>
   );

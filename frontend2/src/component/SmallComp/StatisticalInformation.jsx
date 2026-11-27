@@ -1,10 +1,16 @@
 
 import React from "react";
 import { Table2 } from "lucide-react";
+import { useDataset } from "../../context/DatasetContext";
 
-const StatisticalInformation = ({ overview }) => {
+const StatisticalInformation = () => {
 
-  const statistics = overview?.describe || {};
+  // Fetch backend response from Context
+  const { datasetResponse } = useDataset();
+
+  // Extract describe from backend overview
+  const statistics = datasetResponse?.overview?.describe || {};
+
   const columns = Object.keys(statistics);
 
   const metrics = [

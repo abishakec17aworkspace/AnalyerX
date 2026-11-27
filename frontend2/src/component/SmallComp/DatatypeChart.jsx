@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useMemo } from "react";
 import {
   ResponsiveContainer,
   PieChart,
@@ -10,55 +10,78 @@ import {
 } from "recharts";
 import { ChartPie } from "lucide-react";
 
-const COLORS = ["#a78bfa", "#38bdf8", "#34d399", "#fbbf24"];
+import { useDataset } from "../../context/DatasetContext";
 
-const DataTypeChart = ({ overview }) => {
+const COLORS = [
+  "#a78bfa",
+  "#38bdf8",
+  "#34d399",
+  "#fbbf24",
+  "#fb7185",
+  "#c084fc",
+  "#2dd4bf",
+  "#f97316",
+];
 
-  const columns = overview?.column_information || [];
+const DataTypeChart = () => {
 
-  const counts = columns.reduce((acc, column) => {
+  const { datasetResponse } = useDataset();
 
-    const type = String(column.datatype || "").toLowerCase();
+  const overview = datasetResponse?.overview;
 
-    let category = "Categorical";
+  // Get actual datatype information
+  const columnTypes = overview?.data_type || {};
 
-    if (/int|float|double|decimal|number/.test(type)) {
-      category = "Numerical";
-    } else if (/date|time/.test(type)) {
-      category = "DateTime";
-    } else if (/bool/.test(type)) {
-      category = "Boolean";
-    }
+  // Calculate datatype distribution
+  const data = useMemo(() => {
 
-    acc[category] = (acc[category] || 0) + 1;
+    if (!Object.keys(columnTypes).length) return [];
 
-    return acc;
+    const counts = Object.values(columnTypes).reduce(
+      (acc, type) => {
 
-  }, {});
+        const datatype = String(type || "Unknown").toLowerCase();
 
-  const data = Object.entries(counts).map(([name, value]) => ({
-    name,
-    value,
-  }));
+        acc[datatype] = (acc[datatype] || 0) + 1;
+
+        return acc;
+
+      },
+      {}
+    );
+
+    return Object.entries(counts).map(([name, value]) => ({
+      name,
+      value,
+    }));
+
+  }, [columnTypes]);
 
   return (
     <section className="rounded-2xl border border-white/10 bg-[#111318] p-5">
 
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-sm font-semibold text-white">
-          Data Type Chart
+          Data Type Distribution
         </h2>
+
         <ChartPie size={18} className="text-violet-400" />
       </div>
 
       {data.length === 0 ? (
+
         <p className="py-16 text-center text-sm text-gray-500">
-          No column information available
+          No datatype information available
         </p>
+
       ) : (
+
         <div className="h-60">
+
           <ResponsiveContainer width="100%" height="100%">
+
             <PieChart>
+
               <Pie
                 data={data}
                 dataKey="value"
@@ -67,12 +90,14 @@ const DataTypeChart = ({ overview }) => {
                 outerRadius={85}
                 paddingAngle={4}
               >
+
                 {data.map((item, index) => (
                   <Cell
                     key={item.name}
                     fill={COLORS[index % COLORS.length]}
                   />
                 ))}
+
               </Pie>
 
               <Tooltip
@@ -80,13 +105,20 @@ const DataTypeChart = ({ overview }) => {
                   background: "#17191f",
                   border: "1px solid #333",
                   borderRadius: "10px",
+                  color: "#fff",
                 }}
               />
 
-              <Legend wrapperStyle={{ fontSize: "11px" }} />
+              <Legend
+                wrapperStyle={{ fontSize: "11px" }}
+              />
+
             </PieChart>
+
           </ResponsiveContainer>
+
         </div>
+
       )}
 
     </section>

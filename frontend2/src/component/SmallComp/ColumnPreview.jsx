@@ -1,19 +1,29 @@
-
 import React from "react";
 import { Brush, ArrowUpRight } from "lucide-react";
+import { useDataset } from "../../context/DatasetContext";
 
-const ColumnPreview = ({ overview, onNavigateCleaning }) => {
+const ColumnPreview = ({ onNavigateCleaning }) => {
+  // Get dataset response from Context
+  const { datasetResponse } = useDataset();
 
+  // Get overview data
+  const overview = datasetResponse?.overview;
+
+  // Get column information
   const columns = overview?.column_information || [];
+
+  // Check whether dataset is available
+  const hasData = Array.isArray(columns) && columns.length > 0;
 
   return (
     <section className="rounded-2xl border border-white/10 bg-[#111318] p-5">
 
+      {/* Header */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
 
         <div>
           <h2 className="text-sm font-semibold text-white">
-            Column Preview / Clean Column
+            Column Preview
           </h2>
 
           <p className="mt-1 text-xs text-gray-500">
@@ -23,82 +33,149 @@ const ColumnPreview = ({ overview, onNavigateCleaning }) => {
 
         <button
           onClick={onNavigateCleaning}
-          className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-violet-500"
+          className="flex items-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-xs font-medium text-violet-400 transition hover:bg-violet-500/20"
         >
-          <Brush size={14} className="mr-2 inline" />
-          Cleaning Studio
-          <ArrowUpRight size={13} className="ml-1 inline" />
+          <Brush size={14} />
+          Clean Column
+          <ArrowUpRight size={14} />
         </button>
 
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Column Table */}
+      {hasData ? (
 
-        <table className="w-full min-w-[500px] text-left text-xs">
+        <div className="overflow-x-auto">
 
-          <thead>
-            <tr className="border-b border-white/10 text-gray-500">
-              <th className="px-3 py-3">Column Name</th>
-              <th className="px-3 py-3">Data Type</th>
-              <th className="px-3 py-3">Missing</th>
-              <th className="px-3 py-3">Normalized Name</th>
-              <th className="px-3 py-3">Status</th>
-            </tr>
-          </thead>
+          <table className="w-full min-w-[650px] text-left text-xs">
 
-          <tbody>
-            {columns.map((column, index) => {
+            <thead>
+              <tr className="border-b border-white/10 text-gray-400">
 
-              const missing = Number(column.missing_value || 0);
+                <th className="px-3 py-3 font-medium">
+                  Column Name
+                </th>
 
-              return (
-                <tr
-                  key={column.column_name || index}
-                  className="border-b border-white/5 transition hover:bg-white/[0.03]"
-                >
+                <th className="px-3 py-3 font-medium">
+                  Data Type
+                </th>
 
-                  <td className="px-3 py-3 font-medium text-gray-200">
-                    {column.column_name}
-                  </td>
+                <th className="px-3 py-3 font-medium">
+                  Missing
+                </th>
 
-                  <td className="px-3 py-3 text-gray-400">
-                    {column.datatype}
-                  </td>
+                <th className="px-3 py-3 font-medium">
+                  Normalized Name
+                </th>
 
-                  <td className="px-3 py-3 text-gray-400">
-                    {missing}
-                  </td>
+                <th className="px-3 py-3 font-medium">
+                  Status
+                </th>
 
-                  <td className="px-3 py-3 text-gray-400">
-                    {column.normalized_column_name || "--"}
-                  </td>
+              </tr>
+            </thead>
 
-                  <td className="px-3 py-3">
-                    <span
-                      className={`rounded-md px-2 py-1 ${
-                        missing > 0
-                          ? "bg-amber-400/10 text-amber-400"
-                          : "bg-emerald-400/10 text-emerald-400"
-                      }`}
-                    >
-                      {missing > 0 ? "Review" : "Clean"}
-                    </span>
-                  </td>
+            <tbody>
 
-                </tr>
-              );
-            })}
-          </tbody>
+              {columns.map((column, index) => {
 
-        </table>
+                // Safely retrieve column values
+                const columnName =
+                  column?.column_name ??
+                  column?.Column_Name ??
+                  column?.name ??
+                  "Unknown";
 
-        {columns.length === 0 && (
-          <p className="py-10 text-center text-sm text-gray-500">
+                const dataType =
+                  column?.datatype ??
+                  column?.data_type ??
+                  column?.dtype ??
+                  "Unknown";
+
+                const missingValue =
+                  column?.missing_value ??
+                  column?.missing_values ??
+                  column?.missing ??
+                  0;
+
+                const normalizedName =
+                  column?.normalized_column_name ??
+                  column?.normalized_name ??
+                  columnName;
+
+                const missingCount = Number(missingValue) || 0;
+
+                return (
+                  <tr
+                    key={`${columnName}-${index}`}
+                    className="border-b border-white/5 transition hover:bg-white/[0.02]"
+                  >
+
+                    <td className="px-3 py-3 font-medium text-gray-200">
+                      {columnName}
+                    </td>
+
+                    <td className="px-3 py-3 text-gray-400">
+                      {dataType}
+                    </td>
+
+                    <td className="px-3 py-3">
+
+                      <span
+                        className={
+                          missingCount > 0
+                            ? "rounded-md bg-amber-500/10 px-2 py-1 text-amber-400"
+                            : "rounded-md bg-emerald-500/10 px-2 py-1 text-emerald-400"
+                        }
+                      >
+                        {missingCount}
+                      </span>
+
+                    </td>
+
+                    <td className="px-3 py-3 text-gray-400">
+                      {normalizedName}
+                    </td>
+
+                    <td className="px-3 py-3">
+
+                      {missingCount > 0 ? (
+                        <span className="text-amber-400">
+                          Review
+                        </span>
+                      ) : (
+                        <span className="text-emerald-400">
+                          Clean
+                        </span>
+                      )}
+
+                    </td>
+
+                  </tr>
+                );
+              })}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      ) : (
+
+        <div className="py-10 text-center">
+
+          <p className="text-sm text-gray-400">
             No column information available
           </p>
-        )}
 
-      </div>
+          <p className="mt-1 text-xs text-gray-600">
+            Upload a CSV dataset to view its columns.
+          </p>
+
+        </div>
+
+      )}
 
     </section>
   );
