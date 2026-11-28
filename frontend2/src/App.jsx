@@ -14,6 +14,8 @@ import { DatasetProvider } from './context/DatasetContext'
 // import Charts from './Pages/Dashboard/Charts'
 import Charts2 from './Pages/Dashboard/Charts2'
 
+import SupabaseTest from './Pages/SupabaseTest'
+
 
 const App = () => {
   return (
@@ -21,6 +23,8 @@ const App = () => {
     <Routes>
       <Route path='/' element={<LandingPage/>}/>
       <Route path='/Login' element={<LoginPage/>}/>
+      <Route path="/supabase-test" element={<SupabaseTest />} />
+
 
      
       <Route element={<ProtecetedRoute />}>
@@ -54,6 +58,7 @@ const App = () => {
             path="visualizations"
             element={<Charts2 />}
           />
+
 
         </Route>
       </Route>

@@ -137,7 +137,7 @@ const LandingPage = () => {
 
             <div className="text-left">
               <h1 className="text-xl font-bold tracking-tight">
-                Analyxer <span className="text-neutral-400">X</span>
+                Analytic studio
               </h1>
               <p className="text-[10px] tracking-[3px] text-neutral-500 uppercase">
                 Data Intelligence
@@ -232,7 +232,7 @@ const LandingPage = () => {
             </button>
 
             <button
-              onClick={() => goTo("/signup")}
+              onClick={() => goTo("/Login")}
               className="bg-white text-black rounded-lg py-3 font-semibold"
             >
               Get Started
@@ -281,7 +281,7 @@ const LandingPage = () => {
             <div className="mt-10 flex flex-wrap gap-4">
 
               <button
-                onClick={() => goTo("/signup")}
+                onClick={() => goTo("/Login")}
                 className="px-7 py-4 rounded-xl bg-white text-black hover:bg-neutral-200 font-semibold flex items-center gap-3 transition"
               >
                 Get Started <ArrowRight size={19} />
