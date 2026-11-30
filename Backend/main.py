@@ -4,14 +4,18 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from routes.Upload import router as uploader_route
 from routes.processing import router as processing_router
-from routes.export import router as export_router
 
+# Cleaning Studio export router
+from routes.export import router as cleaning_export_router
+
+# Processing Studio routers
 from routes.processing_studio import router as processing_studio_router
-from routes.processing_studio import export_router
+from routes.processing_studio import export_router as studio_export_router
+
 
 app = FastAPI(
     title="Analytic Studio API",
-    description="Dataset Upload, Cleaning and Export API",
+    description="Dataset Upload, Cleaning, Processing and Export API",
     version="1.0.0",
     debug=False
 )
@@ -27,9 +31,11 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+
 @app.get("/")
 def home():
     return {"message": "Analytic Studio API is Started"}
+
 
 @app.get("/Health")
 def health():
@@ -38,9 +44,14 @@ def health():
         "status": "Running"
     }
 
-app.include_router(uploader_route)
-app.include_router(processing_router)
-app.include_router(export_router)
 
+# Upload
+app.include_router(uploader_route)
+
+# Cleaning Studio
+app.include_router(processing_router)
+app.include_router(cleaning_export_router)
+
+# Processing Studio
 app.include_router(processing_studio_router)
-app.include_router(export_router)
+app.include_router(studio_export_router)
