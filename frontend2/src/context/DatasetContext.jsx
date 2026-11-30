@@ -1,85 +1,103 @@
 
 import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
+    createContext,
+    useContext,
+    useEffect,
+    useState,
 } from "react";
 
 const DatasetContext = createContext(null);
 
-const STORAGE_KEY = "analyxer_dataset";
+const readSession = (key) => {
+    try {
+        const value = sessionStorage.getItem(key);
+        return value ? JSON.parse(value) : null;
+    } catch {
+        return null;
+    }
+};
 
 export const DatasetProvider = ({ children }) => {
+    const [datasetResponse, setDatasetResponse] = useState(
+        () => readSession("uploadeddata")
+    );
 
-  // Restore dataset response when the application loads
-  const [datasetResponse, setDatasetResponse] = useState(() => {
-    try {
-      const savedData = sessionStorage.getItem(STORAGE_KEY);
-      return savedData ? JSON.parse(savedData) : null;
-    } catch (error) {
-      console.error("Failed to restore dataset:", error);
-      return null;
-    }
-  });
+    const [cleanedOutput, setCleanedOutput] = useState(
+        () => readSession("cleanedOutput")
+    );
 
-  const [datasetId, setDatasetId] = useState(
-    () => datasetResponse?.dataset_id || null
-  );
+    const [cleanedDatasetId, setCleanedDatasetId] = useState(
+        () => sessionStorage.getItem("cleanedDatasetId") || null
+    );
 
-  const [loading, setLoading] = useState(false);
+    // Save original uploaded dataset
+    const saveDataset = (data) => {
+        setDatasetResponse(data);
+        sessionStorage.setItem("uploadeddata", JSON.stringify(data));
 
-  // Save dataset response whenever it changes
-  useEffect(() => {
-    if (datasetResponse) {
-      sessionStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(datasetResponse)
-      );
-    } else {
-      sessionStorage.removeItem(STORAGE_KEY);
-    }
-  }, [datasetResponse]);
+        // A newly uploaded dataset starts a new cleaning session
+        setCleanedOutput(null);
+        setCleanedDatasetId(null);
+        sessionStorage.removeItem("cleanedOutput");
+        sessionStorage.removeItem("cleanedDatasetId");
+    };
 
-  // Save newly uploaded dataset
-  const saveDataset = (response) => {
-    setDatasetResponse(response);
-    setDatasetId(response.dataset_id);
-  };
+    // Save cleaned dataset separately
+    const saveCleanedDataset = (data, datasetId = null) => {
+        setCleanedOutput(data);
+        sessionStorage.setItem("cleanedOutput", JSON.stringify(data));
 
-  // Clear dataset
-  const clearDataset = () => {
-    setDatasetResponse(null);
-    setDatasetId(null);
-    sessionStorage.removeItem(STORAGE_KEY);
-  };
+        if (datasetId) {
+            setCleanedDatasetId(datasetId);
+            sessionStorage.setItem("cleanedDatasetId", datasetId);
+        }
+    };
 
-  return (
-    <DatasetContext.Provider
-      value={{
+    // Clear only the cleaned version
+    const clearCleanedDataset = () => {
+        setCleanedOutput(null);
+        setCleanedDatasetId(null);
+
+        sessionStorage.removeItem("cleanedOutput");
+        sessionStorage.removeItem("cleanedDatasetId");
+    };
+
+    // Clear everything when the user logs out
+    const clearDataset = () => {
+        setDatasetResponse(null);
+        setCleanedOutput(null);
+        setCleanedDatasetId(null);
+
+        sessionStorage.removeItem("uploadeddata");
+        sessionStorage.removeItem("cleanedOutput");
+        sessionStorage.removeItem("cleanedDatasetId");
+    };
+
+    const value = {
         datasetResponse,
-        datasetId,
-        loading,
-        setLoading,
+        cleanedOutput,
+        cleanedDatasetId,
         saveDataset,
+        saveCleanedDataset,
+        clearCleanedDataset,
         clearDataset,
-      }}
-    >
-      {children}
-    </DatasetContext.Provider>
-  );
+    };
+
+    return (
+        <DatasetContext.Provider value={value}>
+            {children}
+        </DatasetContext.Provider>
+    );
 };
 
 export const useDataset = () => {
-  const context = useContext(DatasetContext);
+    const context = useContext(DatasetContext);
 
-  if (!context) {
-    throw new Error(
-      "useDataset must be used inside DatasetProvider"
-    );
-  }
+    if (!context) {
+        throw new Error(
+            "useDataset must be used inside DatasetProvider"
+        );
+    }
 
-  return context;
+    return context;
 };
-
-export default DatasetContext;

@@ -1,90 +1,73 @@
 
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useState
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState
 } from "react";
 
 import { supabase } from "../config/supabaseClient";
 
-
-// Create Context
-const AuthContext = createContext(null);
-
+const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [session, setSession] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-    // Store logged-in user
-    const [user, setUser] = useState(null);
+  useEffect(() => {
 
-    // Store authentication session
-    const [session, setSession] = useState(null);
-
-    // Check authentication loading
-    const [loading, setLoading] = useState(true);
-
-
-    useEffect(() => {
-
-        // Listen for authentication changes
-        const {
-            data: { subscription }
-        } = supabase.auth.onAuthStateChange(
-            (_event, session) => {
-
-                setSession(session);
-
-                setUser(session?.user ?? null);
-
-                setLoading(false);
-            }
-        );
-
-
-        // Get existing session when application starts
-        const initializeAuth = async () => {
-
-            const { data, error } = await supabase.auth.getSession();
-
-            if (!error) {
-
-                setSession(data.session);
-
-                setUser(data.session?.user ?? null);
-
-            }
-
-            setLoading(false);
-        };
-
-
-        initializeAuth();
-
-
-        // Cleanup listener
-        return () => {
-            subscription.unsubscribe();
-        };
-
-    }, []);
-
-
-    return (
-        <AuthContext.Provider
-            value={{
-                user,
-                session,
-                loading,
-                isAuthenticated: !!user
-            }}
-        >
-            {children}
-        </AuthContext.Provider>
+    // Listen for authentication changes
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setSession(session);
+        setUser(session?.user ?? null);
+        setLoading(false);
+      }
     );
 
+    // Restore existing session when the page loads
+    const restoreSession = async () => {
+      const { data, error } = await supabase.auth.getSession();
+
+      if (!error) {
+        setSession(data.session);
+        setUser(data.session?.user ?? null);
+      }
+
+      setLoading(false);
+    };
+
+    restoreSession();
+
+    return () => {
+      subscription.unsubscribe();
+    };
+
+  }, []);
+
+  // Logout function
+  const logout = async () => {
+    await supabase.auth.signOut();
+  };
+
+  const value = {
+    user,
+    session,
+    isAuthenticated: !!user,
+    loading,
+    logout
+  };
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
-
-// Custom Hook
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+  return useContext(AuthContext);
+};

@@ -13,6 +13,7 @@ import Upload from './Pages/Dashboard/Upload'
 import { DatasetProvider } from './context/DatasetContext'
 // import Charts from './Pages/Dashboard/Charts'
 import Charts2 from './Pages/Dashboard/Charts2'
+import ProcessingPage from "./Pages/Dashboard/ProcessingPage"
 
 import SupabaseTest from './Pages/SupabaseTest'
 
@@ -58,6 +59,8 @@ const App = () => {
             path="visualizations"
             element={<Charts2 />}
           />
+
+          <Route path="processing" element={<ProcessingPage />} />
 
 
         </Route>

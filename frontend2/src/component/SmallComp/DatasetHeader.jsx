@@ -49,11 +49,11 @@ const DatasetHeader = () => {
     <div className="w-full max-w-full overflow-hidden rounded-2xl border border-white/10">
 
       <div
-        className="relative flex min-h-[280px] flex-col justify-between bg-cover bg-center sm:min-h-[320px] lg:min-h-[350px]"
+        className="relative flex min-h-[280px] flex-col justify-between bg-cover bg-center  sm:min-h-[320px] lg:min-h-[350px]"
         style={{ backgroundImage: `url(${Background})` }}
       >
 
-        <div className="absolute inset-0 bg-black/50" />
+        <div className="absolute inset-0 bg-black/30" />
 
         {/* Header Content */}
         <div className="relative z-10 p-6 sm:p-8">
