@@ -15,12 +15,12 @@ import {
   WandSparkles,
 } from "lucide-react";
 
-import { useDataset } from "../../context/DatasetContext";
+import { useDataset } from "../context/DatasetContext";
 
 import {
   generateAIInsights,
   askDatasetQuestion,
-} from "../../services/aiServices";
+} from "../services/aiServices";
 
 const suggestedQuestions = [
   "What are the most important patterns in this dataset?",
