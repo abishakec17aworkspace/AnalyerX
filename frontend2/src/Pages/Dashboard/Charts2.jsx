@@ -1107,7 +1107,7 @@ const Charts2 = () => {
   // ==================================================
 
   return (
-    <main className="min-h-screen w-full space-y-8 bg-[#090a0d] p-4 text-white sm:p-6 lg:p-8">
+    <main className="min-h-screen w-full space-y-8 bg-[#040405] p-4 text-white sm:p-6 lg:p-8">
 
       {/* ==========================================
           PAGE HEADER
