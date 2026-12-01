@@ -10,9 +10,10 @@ const StatCard = ({ icon: Icon, label, value, color = "text-white" }) => {
                 {Icon && <Icon size={17} className="text-gray-500" />}
             </div>
 
-            <h3 className={`text-2xl font-semibold mt-3 ${color}`}>
+            <h3 className={`text-xl font-semibold mt-3 ${color} text-sm text-white break-all min-w-0 `}>
                 {value}
             </h3>
+            
         </div>
     );
 };

@@ -52,11 +52,11 @@ const Sidebar = () => {
       path: '/dashboard/insights',
       icon: Brain
     },
-    {
-      name: 'Export',
-      path: '/dashboard/export',
-      icon: Download
-    }
+    // {
+    //   name: 'Export',
+    //   path: '/dashboard/export',
+    //   icon: Download
+    // }
   ]
 
   return (
