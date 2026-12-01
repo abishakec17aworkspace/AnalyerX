@@ -1,6 +1,12 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw, Database, Rows3, Columns3, AlertCircle } from "lucide-react";
+import {
+    RefreshCw,
+    Database,
+    Rows3,
+    Columns3,
+    AlertCircle,
+} from "lucide-react";
 
 import { useDataset } from "../../context/DatasetContext";
 
@@ -14,7 +20,10 @@ import DataExportBox from "../../component/DataExport/DataExportBox";
 
 const ProcessingPage = () => {
 
-    const { datasetResponse } = useDataset();
+    const {
+        datasetResponse,
+        refreshAvailableVersions,
+    } = useDataset();
 
     const datasetId = datasetResponse?.dataset_id;
 
@@ -101,7 +110,30 @@ const ProcessingPage = () => {
     // ==========================================
 
     const handleDataUpdated = async () => {
+
+        // 1. Fetch the latest Processing Studio data
         await fetchProcessingData(true);
+
+        // 2. Refresh Original / Cleaned / Processed versions
+        if (refreshAvailableVersions) {
+            await refreshAvailableVersions();
+        }
+
+    };
+
+
+    // ==========================================
+    // MANUAL REFRESH
+    // ==========================================
+
+    const handleRefresh = async () => {
+
+        await fetchProcessingData(true);
+
+        if (refreshAvailableVersions) {
+            await refreshAvailableVersions();
+        }
+
     };
 
 
@@ -113,11 +145,13 @@ const ProcessingPage = () => {
         return (
             <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black">
                 <div className="flex flex-col items-center gap-4">
+
                     <RefreshCw className="w-8 h-8 animate-spin text-violet-500" />
 
                     <p className="text-sm text-gray-500">
                         Loading Processing Studio...
                     </p>
+
                 </div>
             </div>
         );
@@ -134,13 +168,12 @@ const ProcessingPage = () => {
 
             <div className="max-w-7xl mx-auto space-y-7">
 
-                {/* ======================================
-                    PAGE HEADER
-                ====================================== */}
+                {/* PAGE HEADER */}
 
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
                     <div>
+
                         <div className="flex items-center gap-2 mb-2">
 
                             <Database className="w-5 h-5 text-violet-500" />
@@ -158,13 +191,15 @@ const ProcessingPage = () => {
                         <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
                             Manage, modify, organize and export your dataset.
                         </p>
+
                     </div>
 
                     <button
-                        onClick={() => fetchProcessingData(true)}
+                        onClick={handleRefresh}
                         disabled={refreshing || !datasetId}
                         className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-900 transition disabled:opacity-50"
                     >
+
                         <RefreshCw
                             size={16}
                             className={refreshing ? "animate-spin" : ""}
@@ -173,14 +208,13 @@ const ProcessingPage = () => {
                         <span className="text-sm font-medium">
                             Refresh Data
                         </span>
+
                     </button>
 
                 </div>
 
 
-                {/* ======================================
-                    ERROR MESSAGE
-                ====================================== */}
+                {/* ERROR MESSAGE */}
 
                 {error && (
 
@@ -189,6 +223,7 @@ const ProcessingPage = () => {
                         <AlertCircle className="w-5 h-5 text-red-500 mt-0.5" />
 
                         <div>
+
                             <p className="font-medium text-red-600 dark:text-red-400">
                                 Unable to load dataset
                             </p>
@@ -196,6 +231,7 @@ const ProcessingPage = () => {
                             <p className="text-sm text-red-500 mt-1">
                                 {error}
                             </p>
+
                         </div>
 
                     </div>
@@ -203,15 +239,13 @@ const ProcessingPage = () => {
                 )}
 
 
-                {/* ======================================
-                    DATASET INFORMATION
-                ====================================== */}
+                {/* DATASET INFORMATION */}
 
                 {datasetId && !error && (
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
-                        {/* Dataset ID */}
+                        {/* DATASET ID */}
 
                         <div className="p-5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111]">
 
@@ -234,7 +268,7 @@ const ProcessingPage = () => {
                         </div>
 
 
-                        {/* Total Rows */}
+                        {/* TOTAL ROWS */}
 
                         <div className="p-5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111]">
 
@@ -257,7 +291,7 @@ const ProcessingPage = () => {
                         </div>
 
 
-                        {/* Total Columns */}
+                        {/* TOTAL COLUMNS */}
 
                         <div className="p-5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111]">
 
@@ -284,9 +318,7 @@ const ProcessingPage = () => {
                 )}
 
 
-                {/* ======================================
-                    NO DATA STATE
-                ====================================== */}
+                {/* NO DATA STATE */}
 
                 {!datasetId && (
 
@@ -307,15 +339,14 @@ const ProcessingPage = () => {
                 )}
 
 
-                {/* ======================================
-                    DATA MANAGEMENT MODULE
-                ====================================== */}
+                {/* DATA MANAGEMENT MODULE */}
 
                 {datasetId && !error && (
 
                     <section className="space-y-4">
 
                         <div>
+
                             <h2 className="text-xl font-semibold">
                                 Data Management
                             </h2>
@@ -323,6 +354,7 @@ const ProcessingPage = () => {
                             <p className="text-sm text-gray-500 mt-1">
                                 Add records, edit existing data and organize columns.
                             </p>
+
                         </div>
 
                         <DataManagementBox
@@ -336,15 +368,14 @@ const ProcessingPage = () => {
                 )}
 
 
-                {/* ======================================
-                    DATA EXPORT MODULE
-                ====================================== */}
+                {/* DATA EXPORT MODULE */}
 
                 {datasetId && !error && (
 
                     <section className="space-y-4">
 
                         <div>
+
                             <h2 className="text-xl font-semibold">
                                 Data Export
                             </h2>
@@ -352,6 +383,7 @@ const ProcessingPage = () => {
                             <p className="text-sm text-gray-500 mt-1">
                                 Select columns, preview your data and export your dataset.
                             </p>
+
                         </div>
 
                         <DataExportBox

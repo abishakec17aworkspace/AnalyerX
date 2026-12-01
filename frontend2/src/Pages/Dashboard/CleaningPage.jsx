@@ -26,11 +26,13 @@ import ColumnStandardizationModule from "../../component/CleaningStudio/ColumnSt
 import DataTypeConversionModule from "../../component/CleaningStudio/DataTypeConversionModule";
 import CleaningSummary from "../../component/CleaningStudio/CleaningSumaryPage";
 
+
 // --------------------------------------------------
 // HELPERS
 // --------------------------------------------------
 
 const getDatasetRows = (response) => {
+
     const overview = response?.overview;
 
     if (Array.isArray(overview?.complete_data)) {
@@ -56,7 +58,9 @@ const getDatasetRows = (response) => {
     return [];
 };
 
+
 const normalizeColumnName = (name) => {
+
     return String(name)
         .trim()
         .toLowerCase()
@@ -64,8 +68,11 @@ const normalizeColumnName = (name) => {
         .replace(/^_+|_+$/g, "");
 };
 
+
 const getMissingCount = (rows, column) => {
+
     return rows.filter((row) => {
+
         const value = row[column];
 
         return (
@@ -74,8 +81,10 @@ const getMissingCount = (rows, column) => {
             (typeof value === "number" && Number.isNaN(value)) ||
             (typeof value === "string" && value.trim() === "")
         );
+
     }).length;
 };
+
 
 // --------------------------------------------------
 // MAIN PAGE
@@ -87,14 +96,22 @@ const CleaningPage = () => {
         datasetResponse,
         cleanedOutput,
         cleanedDatasetId,
+        activeDatasetVersion,
         saveCleanedDataset,
+        refreshAvailableVersions,
+        loadDatasetVersion,
     } = useDataset();
 
-    // Original dataset
+
+    // --------------------------------------------------
+    // CURRENT SELECTED DATASET VERSION
+    // --------------------------------------------------
+
     const originalRows = useMemo(
         () => getDatasetRows(datasetResponse),
         [datasetResponse]
     );
+
 
     const columns = useMemo(
         () => (
@@ -105,7 +122,9 @@ const CleaningPage = () => {
         [originalRows]
     );
 
+
     const datasetId = datasetResponse?.dataset_id;
+
 
     // --------------------------------------------------
     // CLEANING RULE STATES
@@ -118,6 +137,7 @@ const CleaningPage = () => {
     const [removeDuplicates, setRemoveDuplicates] = useState(true);
     const [normalizeColumns, setNormalizeColumns] = useState(true);
 
+
     // --------------------------------------------------
     // PAGE STATES
     // --------------------------------------------------
@@ -126,23 +146,30 @@ const CleaningPage = () => {
     const [isExporting, setIsExporting] = useState(false);
 
     const [error, setError] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
+
     const [page, setPage] = useState(1);
 
+
     // --------------------------------------------------
-    // ORIGINAL DATA INFORMATION
+    // DATASET INFORMATION
     // --------------------------------------------------
 
     const missingInformation = useMemo(() => {
+
         return columns.map((column) => ({
             column,
             count: getMissingCount(originalRows, column),
         }));
+
     }, [columns, originalRows]);
+
 
     const totalMissing = missingInformation.reduce(
         (total, item) => total + item.count,
         0
     );
+
 
     // --------------------------------------------------
     // CLEANED DATA
@@ -154,34 +181,44 @@ const CleaningPage = () => {
 
     const summary = cleanedOutput?.cleaning_summary || {};
 
+
     // --------------------------------------------------
     // MISSING RULE HANDLERS
     // --------------------------------------------------
 
     const handleMissingRule = (column, value) => {
+
         setMissingRules((previous) => ({
             ...previous,
             [column]: value,
         }));
+
     };
 
+
     const handleCustomValue = (column, value) => {
+
         setCustomValues((previous) => ({
             ...previous,
             [column]: value,
         }));
+
     };
+
 
     // --------------------------------------------------
     // DATA TYPE HANDLER
     // --------------------------------------------------
 
     const handleDtypeRule = (column, value) => {
+
         setDtypeRules((previous) => ({
             ...previous,
             [column]: value,
         }));
+
     };
+
 
     // --------------------------------------------------
     // BUILD BACKEND PAYLOAD
@@ -195,42 +232,70 @@ const CleaningPage = () => {
                 : column
         );
 
+
         const mappedMissingRules = {};
 
         Object.entries(missingRules).forEach(([column, rule]) => {
+
             if (rule && rule !== "keep") {
+
                 mappedMissingRules[mapColumn(column)] = rule;
+
             }
+
         });
+
 
         const mappedCustomValues = {};
 
         Object.entries(customValues).forEach(([column, value]) => {
+
             if (
                 missingRules[column] === "fill_custom" &&
                 value !== ""
             ) {
+
                 mappedCustomValues[mapColumn(column)] = value;
+
             }
+
         });
+
 
         const mappedDtypeRules = {};
 
         Object.entries(dtypeRules).forEach(([column, type]) => {
+
             if (type && type !== "keep") {
+
                 mappedDtypeRules[mapColumn(column)] = type;
+
             }
+
         });
 
+
         return {
+
             dataset_id: datasetId,
+
+            // IMPORTANT: Use the currently selected version
+            base_version: activeDatasetVersion,
+
             missing_rules: mappedMissingRules,
+
             custom_values: mappedCustomValues,
+
             remove_duplicates: removeDuplicates,
+
             normalize_columns: normalizeColumns,
+
             dtype_rules: mappedDtypeRules,
+
         };
+
     };
+
 
     // --------------------------------------------------
     // APPLY CLEANING
@@ -239,18 +304,44 @@ const CleaningPage = () => {
     const handleApplyCleaning = async () => {
 
         setError("");
+        setSuccessMessage("");
+
+
+        // 1. VALIDATE DATASET
 
         if (!datasetId) {
-            setError("No dataset ID found. Please upload a CSV first.");
+
+            setError(
+                "No dataset ID found. Please upload a CSV first."
+            );
+
             return;
         }
 
+
         if (originalRows.length === 0) {
+
             setError(
                 "No complete dataset rows found. Check your upload API response."
             );
+
             return;
         }
+
+
+        // 2. VALIDATE SOURCE VERSION
+
+        if (activeDatasetVersion === "processed") {
+
+            setError(
+                "Cleaning cannot start from the processed dataset. Select Original or a cleaned version."
+            );
+
+            return;
+        }
+
+
+        // 3. VALIDATE CUSTOM VALUES
 
         const missingCustomValue = Object.keys(missingRules).find(
             (column) =>
@@ -261,43 +352,122 @@ const CleaningPage = () => {
                 )
         );
 
+
         if (missingCustomValue) {
+
             setError(
                 `Please enter a custom value for ${missingCustomValue}.`
             );
+
             return;
         }
+
 
         try {
 
             setIsProcessing(true);
 
+
+            // 4. BUILD REQUEST
+
             const payload = buildPayload();
+
+
+            console.log(
+                "Cleaning request:",
+                payload
+            );
+
+
+            // 5. SEND REQUEST TO FASTAPI
 
             const result = await processDataset(payload);
 
+
             if (!result?.success) {
+
                 throw new Error(
                     result?.message || "Dataset processing failed."
                 );
+
             }
 
+
+            // 6. VALIDATE BACKEND RESPONSE
+
             if (!Array.isArray(result?.cleaned_output?.complete_data)) {
+
                 throw new Error(
                     "The API response does not contain cleaned_output.complete_data."
                 );
+
             }
+
+
+            if (!result?.version) {
+
+                throw new Error(
+                    "Cleaning succeeded but the backend did not return a dataset version."
+                );
+
+            }
+
+
+            // 7. SAVE CLEANING OUTPUT
 
             saveCleanedDataset(
                 result.cleaned_output,
                 result.dataset_id || datasetId
             );
 
+
+            // 8. REFRESH VERSION HISTORY
+
+            const versions = await refreshAvailableVersions();
+
+
+            // 9. LOAD THE NEWLY CREATED VERSION
+
+            if (versions?.includes(result.version)) {
+
+                await loadDatasetVersion(result.version);
+
+            } else {
+
+                setSuccessMessage(
+                    `Cleaning completed successfully. Created ${result.version}, but the version list could not be refreshed.`
+                );
+
+            }
+
+
+            // 10. SUCCESS MESSAGE
+
+            if (versions?.includes(result.version)) {
+
+                setSuccessMessage(
+                    `Cleaning completed successfully! Created ${result.version.toUpperCase()} from ${result.source_version}.`
+                );
+
+            }
+
+
             setPage(1);
+
+
+            console.log(
+                "Cleaning successful:",
+                result
+            );
+
 
         } catch (err) {
 
-            console.error("Cleaning error:", err);
+            console.error(
+                "Cleaning error:",
+                err
+            );
+
 
             const message =
                 err.response?.data?.detail ||
@@ -305,16 +475,22 @@ const CleaningPage = () => {
                 err.message ||
                 "Something went wrong while cleaning the dataset.";
 
+
             setError(
                 typeof message === "string"
                     ? message
                     : JSON.stringify(message)
             );
 
+
         } finally {
+
             setIsProcessing(false);
+
         }
+
     };
+
 
     // --------------------------------------------------
     // RESET SETTINGS
@@ -330,7 +506,10 @@ const CleaningPage = () => {
         setNormalizeColumns(true);
 
         setError("");
+        setSuccessMessage("");
+
     };
+
 
     // --------------------------------------------------
     // EXPORT CLEANED DATASET
@@ -340,50 +519,77 @@ const CleaningPage = () => {
 
         const exportId = cleanedDatasetId || datasetId;
 
+
         if (!exportId || !hasCleanedData) {
-            setError("Please clean the dataset before exporting.");
+
+            setError(
+                "Please clean the dataset before exporting."
+            );
+
             return;
         }
+
 
         try {
 
             setIsExporting(true);
             setError("");
 
+
             const blob = await exportCleanedDataset(exportId);
 
+
             const url = window.URL.createObjectURL(blob);
+
             const link = document.createElement("a");
 
+
             link.href = url;
+
             link.download = "AnalyticStudio_Cleaned_Dataset.csv";
 
+
             document.body.appendChild(link);
+
             link.click();
+
             link.remove();
+
 
             window.URL.revokeObjectURL(url);
 
+
         } catch (err) {
 
-            console.error("Export error:", err);
+            console.error(
+                "Export error:",
+                err
+            );
+
 
             setError(
                 err.response?.data?.detail ||
                 "Unable to export the cleaned dataset."
             );
 
+
         } finally {
+
             setIsExporting(false);
+
         }
+
     };
+
 
     // --------------------------------------------------
     // NO DATA SCREEN
     // --------------------------------------------------
 
     if (!datasetResponse) {
+
         return (
+
             <div className="min-h-screen bg-black text-white flex items-center justify-center p-6">
 
                 <div className="text-center max-w-md">
@@ -402,18 +608,24 @@ const CleaningPage = () => {
                     </p>
 
                 </div>
+
             </div>
+
         );
+
     }
+
 
     // --------------------------------------------------
     // PAGE UI
     // --------------------------------------------------
 
     return (
+
         <div className="min-h-screen bg-black text-white p-4 md:p-7">
 
             <div className="max-w-[1500px] mx-auto space-y-7">
+
 
                 {/* HEADER */}
 
@@ -422,20 +634,33 @@ const CleaningPage = () => {
                     <div>
 
                         <div className="flex items-center gap-2 text-violet-400 text-xs mb-2">
+
                             <WandSparkles size={15} />
+
                             DATA PREPARATION
+
                         </div>
+
 
                         <h1 className="text-2xl md:text-3xl font-semibold">
                             Cleaning Studio
                         </h1>
+
 
                         <p className="text-gray-500 text-sm mt-2">
                             Clean, standardize and prepare your dataset
                             for analytical processing.
                         </p>
 
+
+                        {/* CURRENT SOURCE VERSION */}
+
+                        <p className="text-xs text-violet-400 mt-3">
+                            Source Version: {activeDatasetVersion.toUpperCase()}
+                        </p>
+
                     </div>
+
 
                     <div className="flex flex-wrap gap-2">
 
@@ -444,51 +669,89 @@ const CleaningPage = () => {
                             disabled={isProcessing}
                             className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/10 text-sm text-gray-300 hover:bg-white/5 disabled:opacity-50"
                         >
+
                             <RotateCcw size={15} />
+
                             Reset Rules
+
                         </button>
+
 
                         <button
                             onClick={handleApplyCleaning}
                             disabled={isProcessing}
                             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-medium disabled:opacity-50"
                         >
+
                             {isProcessing ? (
+
                                 <>
                                     <LoaderCircle
                                         size={16}
                                         className="animate-spin"
                                     />
+
                                     Processing...
                                 </>
+
                             ) : (
+
                                 <>
                                     <Play size={15} />
+
                                     Apply Cleaning
                                 </>
+
                             )}
+
                         </button>
 
                     </div>
+
                 </div>
+
 
                 {/* ERROR */}
 
                 {error && (
+
                     <div className="flex items-start gap-3 p-4 rounded-xl border border-red-500/30 bg-red-500/10 text-red-300">
 
-                        <AlertCircle size={18} className="mt-0.5 shrink-0" />
+                        <AlertCircle
+                            size={18}
+                            className="mt-0.5 shrink-0"
+                        />
 
                         <p className="text-sm break-words">
                             {error}
                         </p>
 
                     </div>
+
                 )}
+
 
                 {/* SUCCESS */}
 
+                {successMessage && (
+
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-xl border border-green-500/20 bg-green-500/5 text-green-400">
+
+                        <CheckCircle2 size={19} />
+
+                        <p className="text-sm font-medium flex-1">
+                            {successMessage}
+                        </p>
+
+                    </div>
+
+                )}
+
+
+                {/* CLEANED DATA INFORMATION */}
+
                 {hasCleanedData && (
+
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-xl border border-green-500/20 bg-green-500/5 text-green-400">
 
                         <CheckCircle2 size={19} />
@@ -506,25 +769,34 @@ const CleaningPage = () => {
 
                         </div>
 
+
                         <button
                             onClick={handleExport}
                             disabled={isExporting}
                             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 text-green-400 text-xs hover:bg-green-500/20 disabled:opacity-50"
                         >
+
                             {isExporting ? (
+
                                 <LoaderCircle
                                     size={14}
                                     className="animate-spin"
                                 />
+
                             ) : (
+
                                 <Download size={14} />
+
                             )}
 
                             Export Dataset
+
                         </button>
 
                     </div>
+
                 )}
+
 
                 {/* DATASET OVERVIEW */}
 
@@ -534,6 +806,7 @@ const CleaningPage = () => {
                     totalColumns={columns.length}
                     totalMissing={totalMissing}
                 />
+
 
                 {/* CLEANING MODULES */}
 
@@ -551,9 +824,11 @@ const CleaningPage = () => {
 
                     </div>
 
+
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
 
-                        {/* Missing Data */}
+
+                        {/* MISSING DATA */}
 
                         <MissingDataModule
                             missingInformation={missingInformation}
@@ -563,14 +838,16 @@ const CleaningPage = () => {
                             onCustomValueChange={handleCustomValue}
                         />
 
-                        {/* Duplicate Removal */}
+
+                        {/* DUPLICATE REMOVAL */}
 
                         <DuplicateRemovalModule
                             enabled={removeDuplicates}
                             onChange={setRemoveDuplicates}
                         />
 
-                        {/* Column Standardization */}
+
+                        {/* COLUMN STANDARDIZATION */}
 
                         <ColumnStandardizationModule
                             columns={columns}
@@ -579,7 +856,8 @@ const CleaningPage = () => {
                             normalizeColumnName={normalizeColumnName}
                         />
 
-                        {/* Data Type Conversion */}
+
+                        {/* DATA TYPE CONVERSION */}
 
                         <DataTypeConversionModule
                             columns={columns}
@@ -591,6 +869,7 @@ const CleaningPage = () => {
                     </div>
 
                 </section>
+
 
                 {/* APPLY BUTTON */}
 
@@ -609,41 +888,57 @@ const CleaningPage = () => {
 
                     </div>
 
+
                     <button
                         onClick={handleApplyCleaning}
                         disabled={isProcessing}
                         className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium disabled:opacity-50"
                     >
+
                         {isProcessing ? (
+
                             <>
                                 <LoaderCircle
                                     size={17}
                                     className="animate-spin"
                                 />
+
                                 Applying Operations...
                             </>
+
                         ) : (
+
                             <>
                                 <Play size={16} />
+
                                 Apply Cleaning
                             </>
+
                         )}
+
                     </button>
 
                 </div>
 
+
                 {/* CLEANING SUMMARY */}
 
                 {hasCleanedData && (
+
                     <CleaningSummary
                         summary={summary}
                         cleanedOutput={cleanedOutput}
                     />
+
                 )}
 
             </div>
+
         </div>
+
     );
+
 };
+
 
 export default CleaningPage;

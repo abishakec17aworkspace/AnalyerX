@@ -7,6 +7,37 @@ const API = axios.create({
 });
 
 // ==========================================
+// DATASET VERSION APIs
+// ==========================================
+
+// Get available dataset versions
+export const getAvailableDatasetVersions = async (datasetId) => {
+    const response = await API.get(
+        `/Dataset/${datasetId}/versions`
+    );
+
+    return response.data;
+};
+
+// Get overview for a selected dataset version
+export const getDatasetOverview = async (
+    datasetId,
+    version = "original"
+) => {
+    const response = await API.get(
+        `/Dataset/${datasetId}/overview`,
+        {
+            params: { version },
+        }
+    );
+
+    return response.data;
+};
+
+
+
+
+// ==========================================
 // EXISTING CLEANING STUDIO APIs
 // ==========================================
 
@@ -35,6 +66,8 @@ export const getProcessingData = async (datasetId) => {
     const response = await API.get(`/Processing/${datasetId}`);
     return response.data;
 };
+
+
 
 // Add row or column
 export const addProcessingData = async (payload) => {

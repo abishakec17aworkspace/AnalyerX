@@ -8,10 +8,9 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from services.dataset_storage import (
-    get_dataset,
-    get_cleaned_dataset,
-    get_processed_dataset,
+from Storage.dataset_store import (
+    get_dataset_by_version,
+    get_available_versions,
     store_processed_dataset,
     update_processed_dataset,
 )
@@ -69,63 +68,120 @@ class SelectedColumnsExportRequest(BaseModel):
 
 
 # =====================================================
-# DATASET HELPERS
+# DATASET VERSION HELPERS
 # =====================================================
 
-def load_dataset(dataset_id: str) -> pd.DataFrame:
+def get_latest_cleaned_version(dataset_id: str):
     """
-    Load the latest dataset.
-
-    Priority:
-    1. Processing Studio dataset
-    2. Cleaning Studio dataset
-    3. Original uploaded dataset
+    Find the latest cleaned snapshot, if one exists.
     """
 
-    storage_functions = [
-        get_processed_dataset,
-        get_cleaned_dataset,
-        get_dataset
+    versions = get_available_versions(dataset_id)
+
+    cleaned_versions = [
+        version
+        for version in versions
+        if version.startswith("v") and version[1:].isdigit()
     ]
 
-    for storage_function in storage_functions:
-        try:
-            df = storage_function(dataset_id)
+    if not cleaned_versions:
+        return None
 
-            if df is not None:
-                return df.copy(deep=True)
-
-        except KeyError:
-            continue
-
-    raise HTTPException(
-        status_code=404,
-        detail=(
-            f"Dataset '{dataset_id}' was not found in backend storage. "
-            "Please upload the dataset again."
-        )
+    return max(
+        cleaned_versions,
+        key=lambda version: int(version[1:])
     )
+
+
+def get_latest_source_version(dataset_id: str):
+    """
+    Determine the source version for Processing Studio.
+
+    Priority:
+    1. Latest cleaned version
+    2. Original dataset
+    """
+
+    latest_cleaned = get_latest_cleaned_version(dataset_id)
+
+    return latest_cleaned or "original"
+
+
+def load_dataset(dataset_id: str):
+    """
+    Load the current Processing Studio dataset.
+
+    Priority:
+    1. Processed dataset, if available
+    2. Latest cleaned version
+    3. Original dataset
+    """
+
+    try:
+        versions = get_available_versions(dataset_id)
+
+        if "processed" in versions:
+            df = get_dataset_by_version(
+                dataset_id,
+                "processed"
+            )
+
+            return df.copy(deep=True)
+
+        source_version = get_latest_source_version(dataset_id)
+
+        df = get_dataset_by_version(
+            dataset_id,
+            source_version
+        )
+
+        return df.copy(deep=True)
+
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                f"Dataset '{dataset_id}' was not found. "
+                "Please upload your dataset again."
+            )
+        )
 
 
 def save_dataset(dataset_id: str, df: pd.DataFrame):
     """
-    Save the latest Processing Studio version.
+    Save Processing Studio changes as processed data.
+
+    The original and cleaned snapshots remain unchanged.
     """
 
     try:
-        get_processed_dataset(dataset_id)
+        versions = get_available_versions(dataset_id)
 
-        update_processed_dataset(
-            dataset_id,
-            df
-        )
+        if "processed" in versions:
+            update_processed_dataset(
+                dataset_id,
+                df.copy(deep=True)
+            )
+
+        else:
+            base_version = get_latest_source_version(dataset_id)
+
+            store_processed_dataset(
+                dataset_id=dataset_id,
+                df=df.copy(deep=True),
+                base_version=base_version
+            )
 
     except KeyError:
-        store_processed_dataset(
-            dataset_id,
-            df
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset not found. Please upload it again."
         )
 
+
+# =====================================================
+# RESPONSE HELPERS
+# =====================================================
 
 def validate_column(df: pd.DataFrame, column_name: str):
 
@@ -159,7 +215,7 @@ def dataset_response(
 
 
 # =====================================================
-# 1. ADD DATA
+# 1. ADD ROW OR COLUMN
 # =====================================================
 
 @router.post("/Add")
@@ -251,7 +307,7 @@ def add_data(request: AddDataRequest):
 
 
 # =====================================================
-# 2. EDIT DATA
+# 2. EDIT CELL OR RENAME COLUMN
 # =====================================================
 
 @router.put("/Edit")
@@ -352,7 +408,7 @@ def edit_data(request: EditDataRequest):
 
 
 # =====================================================
-# 3. COLUMN REORDERING
+# 3. REORDER COLUMNS
 # =====================================================
 
 @router.put("/Reorder")
@@ -401,6 +457,7 @@ def reorder_columns(request: ReorderColumnsRequest):
 
 # =====================================================
 # 4. GET PROCESSING DATA
+# GET /Processing/{dataset_id}
 # =====================================================
 
 @router.get("/{dataset_id}")
@@ -417,6 +474,7 @@ def get_processing_data(dataset_id: str):
 
 # =====================================================
 # 5. EXPORT SELECTED COLUMNS
+# POST /Export/SelectedColumns
 # =====================================================
 
 @export_router.post("/SelectedColumns")
@@ -450,7 +508,6 @@ def export_selected_columns(
 
     buffer = BytesIO()
 
-    # CSV
     if request.format == "csv":
 
         export_df.to_csv(
@@ -462,8 +519,7 @@ def export_selected_columns(
         media_type = "text/csv"
         filename = "AnalyticStudio_Selected_Data.csv"
 
-    # Excel
-    elif request.format == "xlsx":
+    else:
 
         with pd.ExcelWriter(
             buffer,

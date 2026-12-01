@@ -1,11 +1,14 @@
 
 import io
+import os
 import pandas as pd
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 
-# Use the shared storage module
-from services.dataset_storage import store_dataset
+from services.dataset_services import (
+    create_dataset,
+    fetch_storage_debug_info
+)
 
 from services.DataOverview import Data_Overview_Output
 
@@ -20,14 +23,20 @@ router = APIRouter(
 async def upload_dataset(dataset: UploadFile = File(...)):
 
     try:
-        # 1. Validate filename
-        if not dataset.filename or not dataset.filename.lower().endswith(".csv"):
+
+        # 1. VALIDATE FILE
+
+        if (
+            not dataset.filename
+            or not dataset.filename.lower().endswith(".csv")
+        ):
             raise HTTPException(
                 status_code=400,
                 detail="Only CSV files are supported."
             )
 
-        # 2. Read uploaded file
+        # 2. READ FILE
+
         content = await dataset.read()
 
         if not content:
@@ -36,7 +45,8 @@ async def upload_dataset(dataset: UploadFile = File(...)):
                 detail="Uploaded CSV file is empty."
             )
 
-        # 3. Read CSV using Pandas
+        # 3. CONVERT CSV INTO DATAFRAME
+
         df = pd.read_csv(io.BytesIO(content))
 
         if df.empty:
@@ -45,14 +55,31 @@ async def upload_dataset(dataset: UploadFile = File(...)):
                 detail="Uploaded CSV file contains no data."
             )
 
-        # 4. Store original DataFrame
-        # Uses services.data_storage
-        dataset_id = store_dataset(df)
+        # 4. STORE THROUGH DATASET SERVICE
 
-        # 5. Generate dataset overview
+        dataset_id = create_dataset(
+            df=df,
+            filename=dataset.filename,
+            file_type="csv"
+        )
+
+        # 5. GENERATE DATASET OVERVIEW
+
         overview = Data_Overview_Output(df)
 
-        # 6. Return upload response
+        # 6. DEBUG INFORMATION
+
+        print("\n========== DATASET UPLOAD ==========")
+        print("Backend Process ID:", os.getpid())
+        print("Filename:", dataset.filename)
+        print("Stored Dataset ID:", dataset_id)
+        print("Rows:", len(df))
+        print("Columns:", len(df.columns))
+        print("Storage:", fetch_storage_debug_info())
+        print("====================================\n")
+
+        # 7. RETURN RESPONSE
+
         return {
             "success": True,
             "message": "CSV uploaded successfully.",
@@ -68,6 +95,7 @@ async def upload_dataset(dataset: UploadFile = File(...)):
         raise
 
     except Exception as error:
+
         print("UPLOAD ERROR:", repr(error))
 
         raise HTTPException(

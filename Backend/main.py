@@ -6,12 +6,12 @@ from routes.Upload import router as uploader_route
 from routes.processing import router as processing_router
 from routes.export import router as cleaning_export_router
 
-# Processing Studio routers
 from routes.processing_studio import router as processing_studio_router
 from routes.processing_studio import export_router as studio_export_router
 
-# Dataset retrieval router
 from routes.dataset import router as dataset_router
+
+from routes.ai_Insights import router as ai_router
 
 
 app = FastAPI(
@@ -21,10 +21,6 @@ app = FastAPI(
     debug=False
 )
 
-
-# ==========================================
-# CORS CONFIGURATION
-# ==========================================
 
 app.add_middleware(
     CORSMiddleware,
@@ -37,10 +33,6 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-
-# ==========================================
-# BASIC ROUTES
-# ==========================================
 
 @app.get("/")
 def home():
@@ -57,31 +49,15 @@ def health():
     }
 
 
-# ==========================================
-# UPLOAD ROUTER
-# ==========================================
-
+# Register routers
 app.include_router(uploader_route)
-
-
-# ==========================================
-# CLEANING STUDIO ROUTERS
-# ==========================================
-
 app.include_router(processing_router)
+
+app.include_router(ai_router)
+
 app.include_router(cleaning_export_router)
-
-
-# ==========================================
-# PROCESSING STUDIO ROUTERS
-# ==========================================
 
 app.include_router(processing_studio_router)
 app.include_router(studio_export_router)
-
-
-# ==========================================
-# DATASET RETRIEVAL ROUTER
-# ==========================================
 
 app.include_router(dataset_router)

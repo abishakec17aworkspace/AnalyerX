@@ -20,15 +20,19 @@ _storage_lock = RLock()
 # ==========================================
 
 def store_dataset(df: pd.DataFrame) -> str:
-    """
-    Store the original uploaded dataset.
-    Returns a unique dataset ID.
-    """
 
     dataset_id = str(uuid4())
 
     with _storage_lock:
         datasets[dataset_id] = df.copy(deep=True)
+
+        print("\n========== DATASET STORAGE ==========")
+        print("Action: Original dataset stored")
+        print("Dataset ID:", dataset_id)
+        print("Rows:", len(df))
+        print("Columns:", len(df.columns))
+        print("All stored IDs:", list(datasets.keys()))
+        print("=====================================\n")
 
     return dataset_id
 
@@ -38,12 +42,16 @@ def store_dataset(df: pd.DataFrame) -> str:
 # ==========================================
 
 def get_dataset(dataset_id: str) -> pd.DataFrame:
-    """
-    Retrieve the original dataset.
-    """
 
     with _storage_lock:
+
         if dataset_id not in datasets:
+            print("\n========== STORAGE ERROR ==========")
+            print("Original dataset not found")
+            print("Requested ID:", dataset_id)
+            print("Available IDs:", list(datasets.keys()))
+            print("===================================\n")
+
             raise KeyError("Original dataset not found")
 
         return datasets[dataset_id].copy(deep=True)
@@ -57,22 +65,23 @@ def store_cleaned_dataset(
     dataset_id: str,
     df: pd.DataFrame
 ) -> None:
-    """
-    Store the cleaned version of a dataset.
-
-    When a new cleaned version is stored,
-    the previous processed version is removed
-    because it may be outdated.
-    """
 
     with _storage_lock:
+
         if dataset_id not in datasets:
             raise KeyError("Original dataset not found")
 
         cleaned_datasets[dataset_id] = df.copy(deep=True)
 
-        # Remove stale processed dataset
+        # A new cleaning operation invalidates
+        # the previously processed version.
         processed_datasets.pop(dataset_id, None)
+
+        print("\n========== CLEANED DATA STORED ==========")
+        print("Dataset ID:", dataset_id)
+        print("Rows:", len(df))
+        print("Columns:", len(df.columns))
+        print("=========================================\n")
 
 
 # ==========================================
@@ -80,11 +89,9 @@ def store_cleaned_dataset(
 # ==========================================
 
 def get_cleaned_dataset(dataset_id: str) -> pd.DataFrame:
-    """
-    Retrieve the cleaned dataset.
-    """
 
     with _storage_lock:
+
         if dataset_id not in cleaned_datasets:
             raise KeyError("Cleaned dataset not found")
 
@@ -99,11 +106,9 @@ def store_processed_dataset(
     dataset_id: str,
     df: pd.DataFrame
 ) -> None:
-    """
-    Store the processed dataset.
-    """
 
     with _storage_lock:
+
         if dataset_id not in datasets:
             raise KeyError("Original dataset not found")
 
@@ -115,11 +120,9 @@ def store_processed_dataset(
 # ==========================================
 
 def get_processed_dataset(dataset_id: str) -> pd.DataFrame:
-    """
-    Retrieve the processed dataset.
-    """
 
     with _storage_lock:
+
         if dataset_id not in processed_datasets:
             raise KeyError("Processed dataset not found")
 
@@ -134,9 +137,6 @@ def update_processed_dataset(
     dataset_id: str,
     df: pd.DataFrame
 ) -> None:
-    """
-    Update the existing processed dataset.
-    """
 
     store_processed_dataset(dataset_id, df)
 
@@ -149,16 +149,6 @@ def get_dataset_by_version(
     dataset_id: str,
     version: str = "original"
 ) -> pd.DataFrame:
-    """
-    Retrieve a specific dataset version.
-
-    Supported versions:
-        original
-        cleaned
-        processed
-
-    Does not automatically fall back to another version.
-    """
 
     version = version.lower().strip()
 
@@ -194,9 +184,6 @@ def get_dataset_by_version(
 # ==========================================
 
 def get_available_versions(dataset_id: str) -> list[str]:
-    """
-    Return all available versions of a dataset.
-    """
 
     with _storage_lock:
 
@@ -219,9 +206,6 @@ def get_available_versions(dataset_id: str) -> list[str]:
 # ==========================================
 
 def delete_dataset(dataset_id: str) -> None:
-    """
-    Delete all versions of a dataset.
-    """
 
     with _storage_lock:
         datasets.pop(dataset_id, None)
@@ -234,9 +218,24 @@ def delete_dataset(dataset_id: str) -> None:
 # ==========================================
 
 def dataset_exists(dataset_id: str) -> bool:
-    """
-    Check whether the original dataset exists.
-    """
 
     with _storage_lock:
         return dataset_id in datasets
+
+
+# ==========================================
+# DEBUG STORAGE INFORMATION
+# ==========================================
+
+def get_storage_debug_info() -> dict:
+
+    with _storage_lock:
+
+        return {
+            "original_ids": list(datasets.keys()),
+            "cleaned_ids": list(cleaned_datasets.keys()),
+            "processed_ids": list(processed_datasets.keys()),
+            "original_count": len(datasets),
+            "cleaned_count": len(cleaned_datasets),
+            "processed_count": len(processed_datasets)
+        }

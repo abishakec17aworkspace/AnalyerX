@@ -1,23 +1,19 @@
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from typing import Any
+from typing import Any, Optional
 
-from services.dataset_storage import (
-    get_dataset,
-    store_cleaned_dataset
-)
+from services.cleaning_service import clean_dataset
 
-from services.data_processing import process_dataset
-
-from services.cleaned_dataset_output import (
-    cleaned_dataset_output
+from Storage.dataset_store import (
+    get_dataset_by_version,
+    get_storage_debug_info
 )
 
 
-# =====================================================
+# ==========================================
 # ROUTER CONFIGURATION
-# =====================================================
+# ==========================================
 
 router = APIRouter(
     prefix="/Processing",
@@ -25,15 +21,17 @@ router = APIRouter(
 )
 
 
-# =====================================================
-# REQUEST MODEL
-# =====================================================
+# ==========================================
+# CLEANING REQUEST MODEL
+# ==========================================
 
 class CleaningRequest(BaseModel):
 
     dataset_id: str
 
-    # Missing value configuration
+    # Optional: original, v1, v2, etc.
+    base_version: Optional[str] = None
+
     missing_rules: dict[str, str] = Field(
         default_factory=dict
     )
@@ -42,49 +40,60 @@ class CleaningRequest(BaseModel):
         default_factory=dict
     )
 
-    # Duplicate removal
     remove_duplicates: bool = True
 
-    # Column standardization
     normalize_columns: bool = True
 
-    # Data type conversion
     dtype_rules: dict[str, str] = Field(
         default_factory=dict
     )
 
 
-# =====================================================
+# ==========================================
 # APPLY DATA CLEANING
-# =====================================================
+# ==========================================
 
 @router.post("/")
 def apply_cleaning(request: CleaningRequest):
 
     try:
 
-        # -----------------------------------------
-        # STEP 1: RETRIEVE ORIGINAL DATASET
-        # -----------------------------------------
+        # ==========================================
+        # 1. DEBUG REQUEST
+        # ==========================================
 
-        original_df = get_dataset(
-            request.dataset_id
+        print("\n========== CLEANING REQUEST ==========")
+
+        print("Dataset ID:", request.dataset_id)
+        print("Requested Base Version:", request.base_version)
+        print("Storage Information:", get_storage_debug_info())
+
+        print("======================================\n")
+
+        # ==========================================
+        # 2. GET ORIGINAL DATASET
+        # ==========================================
+
+        original_df = get_dataset_by_version(
+            dataset_id=request.dataset_id,
+            version="original"
         )
 
-        if original_df is None:
-
+        if original_df.empty:
             raise HTTPException(
-                status_code=404,
-                detail="Dataset not found."
+                status_code=400,
+                detail="Original dataset is empty."
             )
 
-        # -----------------------------------------
-        # STEP 2: APPLY CLEANING OPERATIONS
-        # -----------------------------------------
+        # ==========================================
+        # 3. CALL CLEANING SERVICE
+        # ==========================================
 
-        cleaned_df, processing_report = process_dataset(
+        result = clean_dataset(
 
-            original_df=original_df,
+            dataset_id=request.dataset_id,
+
+            base_version=request.base_version,
 
             missing_rules=request.missing_rules,
 
@@ -97,46 +106,56 @@ def apply_cleaning(request: CleaningRequest):
             dtype_rules=request.dtype_rules
         )
 
-        # -----------------------------------------
-        # STEP 3: GENERATE CLEANING REPORT
-        # -----------------------------------------
+        # ==========================================
+        # 4. DEBUG SUCCESS
+        # ==========================================
 
-        cleaned_output = cleaned_dataset_output(
+        print("\n========== CLEANING SUCCESS ==========")
 
-            original_df=original_df,
+        print("Dataset ID:", request.dataset_id)
+        print("Source Version:", result["source_version"])
+        print("New Version:", result["version"])
+        print("Source Rows:", result["source_rows"])
+        print("Cleaned Rows:", result["cleaned_rows"])
+        print("Cleaned Columns:", result["cleaned_columns"])
 
-            cleaned_df=cleaned_df,
+        print("======================================\n")
 
-            processing_report=processing_report
-        )
-
-        # -----------------------------------------
-        # STEP 4: STORE CLEANED DATASET
-        # -----------------------------------------
-
-        store_cleaned_dataset(
-            request.dataset_id,
-            cleaned_df
-        )
-
-        # -----------------------------------------
-        # STEP 5: RETURN RESPONSE
-        # -----------------------------------------
+        # ==========================================
+        # 5. RETURN RESPONSE
+        # ==========================================
 
         return {
 
             "success": True,
 
-            "message": "Dataset cleaned successfully.",
+            "message": result["message"],
 
             "dataset_id": request.dataset_id,
 
-            "cleaned_output": cleaned_output
+            "source_version": result["source_version"],
+
+            "version": result["version"],
+
+            "original_rows": len(original_df),
+
+            "source_rows": result["source_rows"],
+
+            "source_columns": result["source_columns"],
+
+            "cleaned_rows": result["cleaned_rows"],
+
+            "cleaned_columns": result["cleaned_columns"],
+
+            "cleaned_output": result["cleaned_output"],
+
+            "processing_report": result["processing_report"],
+
+            "available_versions": result["available_versions"]
 
         }
 
     except HTTPException:
-
         raise
 
     except KeyError as error:
@@ -155,12 +174,12 @@ def apply_cleaning(request: CleaningRequest):
 
     except Exception as error:
 
-        print(
-            "PROCESSING ERROR:",
-            repr(error)
-        )
+        print("CLEANING ERROR:", repr(error))
 
         raise HTTPException(
             status_code=500,
-            detail="Internal error while processing dataset."
+            detail=(
+                "Internal error while processing dataset: "
+                f"{str(error)}"
+            )
         )

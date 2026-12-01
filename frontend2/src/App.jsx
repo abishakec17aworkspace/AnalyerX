@@ -14,7 +14,7 @@ import { DatasetProvider } from './context/DatasetContext'
 // import Charts from './Pages/Dashboard/Charts'
 import Charts2 from './Pages/Dashboard/Charts2'
 import ProcessingPage from "./Pages/Dashboard/ProcessingPage"
-
+import AiInsight from "./Pages/Dashboard/AiInsight"
 import SupabaseTest from './Pages/SupabaseTest'
 
 
@@ -61,6 +61,9 @@ const App = () => {
           />
 
           <Route path="processing" element={<ProcessingPage />} />
+          <Route path="Insights" element={<AiInsight/>} />
+
+
 
 
         </Route>

@@ -48,7 +48,7 @@ const Sidebar = () => {
       icon: Workflow
     },
     {
-      name: 'AI Insights',
+      name: 'AIInsights',
       path: '/dashboard/insights',
       icon: Brain
     },
