@@ -74,7 +74,7 @@ const getAnswerText = (data) => {
   );
 };
 
-export default function AIInsights() {
+export default function AiInsight() {
   const context = useDataset();
 
   // Get the active dataset from your existing DatasetContext
