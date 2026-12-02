@@ -21,6 +21,8 @@ import {
 
 import { signupUser, loginUser } from "../services/authService";
 import AuthBackground from "../assets/ASBlur.jpg";
+import Auth2 from "../assets/Auth3.png";
+import Auth3 from "../assets/Auth.jpg";
 
 const LoginSignup = () => {
   const navigate = useNavigate();
@@ -214,7 +216,7 @@ const LoginSignup = () => {
                 </div>
 
                 <img
-                  src="../src/assets/Auth3.png"
+                  src={Auth2}
                   alt="Analytic Studio dashboard visualization"
                   className="block h-[170px] w-full object-cover object-top md:h-[215px]"
                 />
@@ -256,7 +258,7 @@ const LoginSignup = () => {
                 </div>
 
                 <img
-                  src="../src/assets/Auth.jpg"
+                  src={Auth3}
                   alt="Analytic Studio data processing"
                   className="block h-[170px] w-full brightness-75 object-cover object-top md:h-[215px]"
                 />
