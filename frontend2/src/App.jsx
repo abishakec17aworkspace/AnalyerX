@@ -16,13 +16,15 @@ import Charts2 from './Pages/Dashboard/Charts2'
 import ProcessingPage from "./Pages/Dashboard/ProcessingPage"
 import AiInsight from "./component/AiInsight"
 import SupabaseTest from './Pages/SupabaseTest'
+import LandingPage2 from './Pages/LandingPage2'
 
 
 const App = () => {
   return (
     <DatasetProvider>
     <Routes>
-      <Route path='/' element={<LandingPage/>}/>
+      <Route path='/2' element={<LandingPage/>}/>
+      <Route path='/' element={<LandingPage2/>}/>
       <Route path='/Login' element={<LoginPage/>}/>
       <Route path="/supabase-test" element={<SupabaseTest />} />
 

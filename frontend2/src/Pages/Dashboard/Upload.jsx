@@ -1,6 +1,5 @@
 
 import React, { useRef, useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import API from "../../services/api";
 
@@ -14,7 +13,6 @@ import {
 
 import { useDataset } from "../../context/DatasetContext";
 import uploadBackground from "../../assets/Abstract.jpg";
-
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -108,10 +106,7 @@ const Upload = () => {
       const formData = new FormData();
       formData.append("dataset", file);
 
-      const response = await API.post(
-    "/Upload/",
-    formData
-);
+      const response = await API.post("/Upload/", formData);
 
       if (response.data?.success) {
         saveDataset(response.data);
@@ -143,46 +138,24 @@ const Upload = () => {
 
   return (
     <div
-      className="relative min-h-screen w-full overflow-hidden bg-cover bg-center bg-no-repeat"
+      className="relative min-h-screen w-full scale-95 -mt-8 overflow-hidden bg-cover bg-center bg-no-repeat"
       style={{
         backgroundImage: `url(${uploadBackground})`,
       }}
     >
-      {/* Dark background overlay */}
-      <div className="absolute inset-0 bg-black/15" />
+      {/* Dark Background Overlay */}
+      <div className="absolute inset-0 bg-black/20" />
 
-      {/* Subtle gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-black/50" />
+      {/* Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-black/60" />
 
       {/* Main Content */}
-      <div className="relative z-10 mx-auto grid min-h-fit w-full max-w-7xl grid-cols-1 items-center gap-12 px-6 py-12 lg:grid-cols-2 lg:px-12">
+      <div className="relative z-10 mx-auto flex min-h-screen w-[75%] max-w-7xl flex-col items-center justify-center gap-16 px-6 py-12 lg:flex-row lg:gap-6 lg:px-12">
 
-        {/* Left Side - Minimal Text */}
-        <div className="flex flex-col justify-center text-white">
+        {/* LEFT SIDE - GLASS UPLOAD BOX */}
+        <div className="flex w-full justify-center lg:w-1/2 lg:justify-start">
 
-          <h1 className="text-5xl font-semibold leading-tight tracking-tight sm:text-6xl lg:text-7xl">
-            Turn Data
-            <br />
-            Into Insights.
-          </h1>
-
-          <p className="mt-6 max-w-md text-base leading-7 text-white/75 sm:text-lg">
-            Your data holds valuable insights.
-            Upload your CSV dataset and discover
-            meaningful patterns with Analytic Studio.
-          </p>
-
-          <div className="mt-8 flex items-center gap-2 text-sm text-white/60">
-            <span className="h-2 w-2 rounded-full bg-violet-400" />
-            Smart Data Analysis · Simplified
-          </div>
-
-        </div>
-
-        {/* Right Side - Glass Upload Box */}
-        <div className="flex w-full justify-center lg:justify-end">
-
-          <div className="w-[100vh] rounded-3xl border border-white/25 bg-black/[0.10] p-7 shadow-2xl backdrop-blur-2xl sm:p-9">
+          <div className="w-[70vh] max-w-xl rounded-3xl border border-white/25 bg-black/[0.15] p-7 shadow-2xl backdrop-blur-2xl sm:p-9">
 
             {/* Upload Heading */}
             <div className="mb-8 text-center">
@@ -207,7 +180,7 @@ const Upload = () => {
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-6 text-center transition-all duration-300 ${
+              className={`flex min-h-36  cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-6 text-center transition-all duration-300 ${
                 dragActive
                   ? "border-violet-300 bg-violet-400/20"
                   : "border-white/35 bg-white/[0.04] hover:border-violet-300/80 hover:bg-white/[0.09]"
@@ -307,7 +280,10 @@ const Upload = () => {
 
               {loading ? (
                 <>
-                  <LoaderCircle size={19} className="animate-spin" />
+                  <LoaderCircle
+                    size={19}
+                    className="animate-spin"
+                  />
                   Uploading Dataset...
                 </>
               ) : (
@@ -322,6 +298,41 @@ const Upload = () => {
             <p className="mt-5 text-center text-xs text-white/45">
               Supported format: CSV
             </p>
+
+          </div>
+
+        </div>
+
+        {/* RIGHT SIDE - TEXT CONTENT */}
+        <div className="flex w-full flex-col justify-center text-white lg:w-1/2 lg:pl-10">
+
+          <div className="max-w-xl">
+
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-violet-400" />
+
+              <span className="text-xs font-medium tracking-wider text-white/80">
+                ANALYTIC STUDIO
+              </span>
+            </div>
+
+            <h1 className="text-5xl font-semibold leading-tight tracking-tight sm:text-6xl lg:text-7xl">
+              Turn Data
+              <br />
+              Into <span className="text-violet-300">Insights.</span>
+            </h1>
+
+            <p className="mt-6 max-w-md text-base leading-7 text-white/75 sm:text-lg">
+              Your data holds valuable insights.
+              Upload your CSV dataset and discover
+              meaningful patterns with Analytic Studio.
+            </p>
+
+            <div className="mt-8 flex items-center gap-3 text-sm text-white/60">
+              <span className="h-2 w-2 rounded-full bg-violet-400" />
+
+              Smart Data Analysis · Simplified
+            </div>
 
           </div>
 
