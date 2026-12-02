@@ -214,7 +214,7 @@ const LoginSignup = () => {
                 </div>
 
                 <img
-                  src="/src/assets/Auth3.png"
+                  src="../src/assets/Auth3.png"
                   alt="Analytic Studio dashboard visualization"
                   className="block h-[170px] w-full object-cover object-top md:h-[215px]"
                 />
@@ -256,7 +256,7 @@ const LoginSignup = () => {
                 </div>
 
                 <img
-                  src="/src/assets/Auth.jpg"
+                  src="../src/assets/Auth.jpg"
                   alt="Analytic Studio data processing"
                   className="block h-[170px] w-full brightness-75 object-cover object-top md:h-[215px]"
                 />
