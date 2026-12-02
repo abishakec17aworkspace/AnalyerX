@@ -14,7 +14,7 @@ import { DatasetProvider } from './context/DatasetContext'
 // import Charts from './Pages/Dashboard/Charts'
 import Charts2 from './Pages/Dashboard/Charts2'
 import ProcessingPage from "./Pages/Dashboard/ProcessingPage"
-import AiInsight from "./Pages/AiInsight"
+import AiInsight from "./component/AiInsight"
 import SupabaseTest from './Pages/SupabaseTest'
 
 
