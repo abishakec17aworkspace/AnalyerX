@@ -2,6 +2,7 @@
 import React, { useRef, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import API from "../../services/api";
 
 import {
   UploadCloud,
@@ -107,10 +108,10 @@ const Upload = () => {
       const formData = new FormData();
       formData.append("dataset", file);
 
-      const response = await axios.post(
-        "http://127.0.0.1:8000/Upload/",
-        formData
-      );
+      const response = await API.post(
+    "/Upload/",
+    formData
+);
 
       if (response.data?.success) {
         saveDataset(response.data);
